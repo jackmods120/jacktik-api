@@ -1,49 +1,31 @@
-# 🎵 JackTik API — Vercel
+# yt_api — سێرڤەری یارمەتیدەری یوتوب (بۆ JackTik)
 
-> TikTok Downloader API — هۆستکراو لەسەر Vercel
+بۆچی؟ یوتوب IPی Vercel بلۆک دەکات ("Sign in to confirm you're not a bot"). ئەم سێرڤەرە لە شوێنێکی تر کار دەکات، ڤیدیۆکە خۆی دایدەبەزێنێت و دەیکات بە پارچەی ≤46MB، بۆتەکە تەنها پارچەکان وەردەگرێت و دەینێرێت بۆ تێلێگرام.
 
-![Python](https://img.shields.io/badge/Python-Serverless-blue)
-![Vercel](https://img.shields.io/badge/Hosted-Vercel-black)
+## 1) دابمەزرێنە (یەکێک)
+- Render / Railway / Koyeb / Fly.io: ڕیپۆیەک دروست بکە لەگەڵ 3 فایلەکە (yt_api.py, requirements.txt, Dockerfile) و بە Docker دایبمەزرێنە.
+- VPS: `docker build -t ytapi . && docker run -d -p 8000:8000 -e API_KEY=وشەی_نهێنی ytapi`
+- کۆمپیوتەری ماڵەوە: `pip install -r requirements.txt` ← `API_KEY=xxx uvicorn yt_api:app --port 8000` + Cloudflare Tunnel.
 
----
+## 2) Environment ی سێرڤەر
+- `API_KEY` (پێویستە) — وشەیەکی نهێنی
+- `YT_COOKIES` یان `YT_COOKIES_FILE` (دڵخواز) — کووکی یوتوب بە فۆرماتی Netscape
+- `YT_PROXY` (دڵخواز) — پرۆکسی ڕێزیدێنشیاڵ
 
-## Endpoints
+## 3) Vercel (بۆتەکە) — Environment Variables
+- `YT_API_URL` = ناونیشانی سێرڤەر (بۆ نموونە https://ytapi.onrender.com)
+- `YT_API_KEY` = هەمان API_KEY
+Redeploy بکە.
 
-| Endpoint | کارکردن |
-|---|---|
-| `GET /` | زانیاری API |
-| `GET /api/info?url=` | هەموو زانیاریەکانی ڤیدیۆ |
-| `GET /api/video?url=` | ڤیدیۆ بێ واتەرمارک |
-| `GET /api/video_wm?url=` | ڤیدیۆ بە واتەرمارک |
-| `GET /api/audio?url=` | ئۆدیۆ MP3 |
+## ئاگاداری
+ئەگەر سێرڤەرەکە لە دیتاسێنتەر بێت (Render، Railway…) ڕەنگە یوتوب ئەویش بلۆک بکات. ئەو کاتە کووکی یان پرۆکسیی ڕێزیدێنشیاڵ یان کۆمپیوتەری ماڵەوە بەکاربهێنە.
 
----
+## Vercel (بێ پارە) — تاقیکردنەوە
+هەمان فۆڵدەر دەتوانرێت لەسەر Vercel دابنرێت (فایلەکانی `api/index.py` و `vercel.json` ئامادەن). endpointـەکان بە `/api/info` و `/api/part`… یش کار دەکەن.
+ئەگەر `/api/info?id=...` هەڵەی "Sign in to confirm you're not a bot" دا، واتە یوتوب IPـی Vercel بلۆک کردووە؛ ئەو کاتە هەمان فۆڵدەر لەسەر Render دابنێ.
+ئاگاداری: لەسەر Vercel ڤیدیۆی گەورە (کە زیاتر لە ~60 چرکە دابەزاندنی دەوێت) کار ناکات.
 
-## نموونەی بەکارهێنان
-
-```
-GET https://jacktik.vercel.app/api/video?url=https://tiktok.com/@user/video/123
-```
-
-**وەڵام:**
-```json
-{
-  "status": "success",
-  "url": "https://...",
-  "type": "video_no_watermark"
-}
-```
-
----
-
-## دابمەزرێنە لە Vercel
-
-1. ریپۆ لە GitHub دروست بکە
-2. بڕۆ بۆ [vercel.com](https://vercel.com)
-3. **Add New Project → Import Git Repository**
-4. ریپۆکەت هەڵبژێرە
-5. **Deploy** بکە ✅
-
----
-
-**by JACK** | [@jack_721_mod](https://t.me/jack_721_mod)
+## یەک API بۆ هەردووکیان (تیک تۆک + یوتوب)
+- تیک تۆک وەک پێشوو: `/api/info?url=` · `/api/video?url=` · `/api/video_wm?url=` · `/api/audio?url=` (بێ کلیل، هەمان وەڵام)
+- یوتوب: `/api/info?id=` (یان `?url=` ی یوتوب) · `/api/prepare` · `/api/status` · `/api/part` (پێویستی بە `X-Key` هەیە)
+- هەر دوو یەک پڕۆژەی Vercel دەبن: فایلەکانی ئەم فۆڵدەرە جێگەی فایلەکانی `jacktik-api` بگرنەوە (`api/index.py` ی کۆن بسڕەوە و ئەمە دابنێ).
